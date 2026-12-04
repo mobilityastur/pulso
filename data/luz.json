@@ -1,21 +1,21 @@
 {
- "actualizado": "2026-12-04T09:43:39.649Z",
+ "actualizado": "2026-12-04T09:45:43.867Z",
  "fuente": "Red Eléctrica · tiempo real (península)",
  "resolucion": "realtime",
  "unidad": "MW",
  "ambito": "Península",
  "ahora": {
   "t": "2026-12-04T10:40:00+01:00",
-  "total": 43075,
-  "renovable": 43.1,
+  "total": 43347,
+  "renovable": 42.8,
   "mix": {
    "solar": 13185,
    "eolica": 1276,
-   "hidraulica": 3525,
+   "hidraulica": 3795,
    "nuclear": 6101,
    "gas": 15188,
    "carbon": 249,
-   "otras": 3551
+   "otras": 3553
   }
  },
  "tecnologias": [
@@ -74,6 +74,12 @@
    "valor": 351
   },
   {
+   "titulo": "Turbinación bombeo",
+   "renovable": false,
+   "familia": "hidraulica",
+   "valor": 270
+  },
+  {
    "titulo": "Carbón",
    "renovable": false,
    "familia": "carbon",
@@ -84,6 +90,12 @@
    "renovable": true,
    "familia": "solar",
    "valor": 27
+  },
+  {
+   "titulo": "Baterías",
+   "renovable": false,
+   "familia": "otras",
+   "valor": 2
   }
  ],
  "nombres_tec": {
@@ -2685,16 +2697,16 @@
   },
   {
    "t": "2026-12-04T10:40:00+01:00",
-   "total": 43075,
-   "renovable": 43.1,
+   "total": 43347,
+   "renovable": 42.8,
    "mix": {
     "solar": 13185,
     "eolica": 1276,
-    "hidraulica": 3525,
+    "hidraulica": 3795,
     "nuclear": 6101,
     "gas": 15188,
     "carbon": 249,
-    "otras": 3551
+    "otras": 3553
    },
    "tec": {
     "nuc": 6101,
@@ -2707,6 +2719,8 @@
     "car": 249,
     "aut": 2642,
     "bio": 558,
+    "turb": 270,
+    "bat": 2,
     "vap": 351
    }
   }
@@ -3292,6 +3306,10 @@
    {
     "t": "2026-12-04T10:40:00.000+01:00",
     "v": 38665
+   },
+   {
+    "t": "2026-12-04T10:45:00.000+01:00",
+    "v": 38634
    }
   ]
  }
