@@ -1,21 +1,21 @@
 {
- "actualizado": "2026-12-09T10:15:43.383Z",
+ "actualizado": "2026-12-09T10:31:00.346Z",
  "fuente": "Red Eléctrica · tiempo real (península)",
  "resolucion": "realtime",
  "unidad": "MW",
  "ambito": "Península",
  "ahora": {
-  "t": "2026-12-09T11:10:00+01:00",
-  "total": 49107,
-  "renovable": 68.2,
+  "t": "2026-12-09T11:25:00+01:00",
+  "total": 49497,
+  "renovable": 68.5,
   "mix": {
-   "solar": 23802,
-   "eolica": 9204,
+   "solar": 24299,
+   "eolica": 9142,
    "hidraulica": 0,
-   "nuclear": 6103,
-   "gas": 6315,
+   "nuclear": 6105,
+   "gas": 6270,
    "carbon": 249,
-   "otras": 3434
+   "otras": 3432
   }
  },
  "tecnologias": [
@@ -23,43 +23,43 @@
    "titulo": "Solar fotovoltaica",
    "renovable": true,
    "familia": "solar",
-   "valor": 23623
+   "valor": 24032
   },
   {
    "titulo": "Eólica",
    "renovable": true,
    "familia": "eolica",
-   "valor": 9204
+   "valor": 9142
   },
   {
    "titulo": "Nuclear",
    "renovable": false,
    "familia": "nuclear",
-   "valor": 6103
+   "valor": 6105
   },
   {
    "titulo": "Ciclo combinado",
    "renovable": false,
    "familia": "gas",
-   "valor": 4218
+   "valor": 4186
   },
   {
    "titulo": "Autoproductores",
    "renovable": false,
    "familia": "otras",
-   "valor": 2621
+   "valor": 2620
   },
   {
    "titulo": "Cogeneración y residuos",
    "renovable": false,
    "familia": "gas",
-   "valor": 2097
+   "valor": 2084
   },
   {
    "titulo": "Biomasa",
    "renovable": true,
    "familia": "otras",
-   "valor": 462
+   "valor": 461
   },
   {
    "titulo": "Turbina de vapor",
@@ -68,16 +68,16 @@
    "valor": 351
   },
   {
+   "titulo": "Solar térmica",
+   "renovable": true,
+   "familia": "solar",
+   "valor": 267
+  },
+  {
    "titulo": "Carbón",
    "renovable": false,
    "familia": "carbon",
    "valor": 249
-  },
-  {
-   "titulo": "Solar térmica",
-   "renovable": true,
-   "familia": "solar",
-   "valor": 179
   }
  ],
  "nombres_tec": {
@@ -126,11 +126,6 @@
    "f": "otras",
    "r": true
   },
-  "bat": {
-   "n": "Baterías",
-   "f": "otras",
-   "r": false
-  },
   "vap": {
    "n": "Turbina de vapor",
    "f": "otras",
@@ -145,36 +140,14 @@
    "n": "Turbinación bombeo",
    "f": "hidraulica",
    "r": false
+  },
+  "bat": {
+   "n": "Baterías",
+   "f": "otras",
+   "r": false
   }
  },
  "serie": [
-  {
-   "t": "2026-12-08T11:20:00+01:00",
-   "total": 40904,
-   "renovable": 63.1,
-   "mix": {
-    "solar": 22973,
-    "eolica": 2358,
-    "hidraulica": 0,
-    "nuclear": 6076,
-    "gas": 6026,
-    "carbon": 250,
-    "otras": 3221
-   },
-   "tec": {
-    "nuc": 6076,
-    "eol": 2358,
-    "solFot": 22717,
-    "solTer": 256,
-    "cc": 4034,
-    "cogenResto": 1992,
-    "car": 250,
-    "aut": 2502,
-    "bio": 482,
-    "bat": 5,
-    "vap": 232
-   }
-  },
   {
    "t": "2026-12-08T11:40:00+01:00",
    "total": 40668,
@@ -2679,40 +2652,62 @@
    }
   },
   {
-   "t": "2026-12-09T11:10:00+01:00",
-   "total": 49107,
-   "renovable": 68.2,
+   "t": "2026-12-09T11:20:00+01:00",
+   "total": 49370,
+   "renovable": 68.5,
    "mix": {
-    "solar": 23802,
-    "eolica": 9204,
+    "solar": 24179,
+    "eolica": 9163,
     "hidraulica": 0,
-    "nuclear": 6103,
-    "gas": 6315,
+    "nuclear": 6100,
+    "gas": 6247,
     "carbon": 249,
-    "otras": 3434
+    "otras": 3432
    },
    "tec": {
-    "nuc": 6103,
-    "eol": 9204,
-    "solFot": 23623,
-    "solTer": 179,
-    "cc": 4218,
-    "cogenResto": 2097,
+    "nuc": 6100,
+    "eol": 9163,
+    "solFot": 23941,
+    "solTer": 238,
+    "cc": 4160,
+    "cogenResto": 2087,
     "car": 249,
-    "aut": 2621,
-    "bio": 462,
+    "aut": 2620,
+    "bio": 461,
+    "vap": 351
+   }
+  },
+  {
+   "t": "2026-12-09T11:25:00+01:00",
+   "total": 49497,
+   "renovable": 68.5,
+   "mix": {
+    "solar": 24299,
+    "eolica": 9142,
+    "hidraulica": 0,
+    "nuclear": 6105,
+    "gas": 6270,
+    "carbon": 249,
+    "otras": 3432
+   },
+   "tec": {
+    "nuc": 6105,
+    "eol": 9142,
+    "solFot": 24032,
+    "solTer": 267,
+    "cc": 4186,
+    "cogenResto": 2084,
+    "car": 249,
+    "aut": 2620,
+    "bio": 461,
     "vap": 351
    }
   }
  ],
  "demanda": {
-  "actual": 40955,
-  "t": "2026-12-09T11:05:00.000+01:00",
+  "actual": 40787,
+  "t": "2026-12-09T11:20:00.000+01:00",
   "real": [
-   {
-    "t": "2026-12-08T11:20:00.000+01:00",
-    "v": 33999
-   },
    {
     "t": "2026-12-08T11:40:00.000+01:00",
     "v": 33995
@@ -2995,18 +2990,14 @@
    },
    {
     "t": "2026-12-09T11:00:00.000+01:00",
-    "v": 40892
+    "v": 40891
    },
    {
-    "t": "2026-12-09T11:05:00.000+01:00",
-    "v": 40955
+    "t": "2026-12-09T11:20:00.000+01:00",
+    "v": 40787
    }
   ],
   "prevista": [
-   {
-    "t": "2026-12-08T11:20:00.000+01:00",
-    "v": 33503
-   },
    {
     "t": "2026-12-08T11:40:00.000+01:00",
     "v": 33492
@@ -3292,8 +3283,12 @@
     "v": 40485
    },
    {
-    "t": "2026-12-09T11:15:00.000+01:00",
-    "v": 40418
+    "t": "2026-12-09T11:20:00.000+01:00",
+    "v": 40351
+   },
+   {
+    "t": "2026-12-09T11:30:00.000+01:00",
+    "v": 40245
    }
   ]
  }
