@@ -1,21 +1,21 @@
 {
- "actualizado": "2026-12-10T04:01:08.419Z",
+ "actualizado": "2026-12-10T04:15:41.885Z",
  "fuente": "Red Eléctrica · tiempo real (península)",
  "resolucion": "realtime",
  "unidad": "MW",
  "ambito": "Península",
  "ahora": {
-  "t": "2026-12-10T04:55:00+01:00",
-  "total": 28789,
-  "renovable": 29,
+  "t": "2026-12-10T05:10:00+01:00",
+  "total": 28528,
+  "renovable": 28,
   "mix": {
-   "solar": 52,
-   "eolica": 6389,
-   "hidraulica": 1707,
-   "nuclear": 6105,
-   "gas": 10968,
+   "solar": 54,
+   "eolica": 6295,
+   "hidraulica": 1409,
+   "nuclear": 6107,
+   "gas": 11091,
    "carbon": 249,
-   "otras": 3319
+   "otras": 3323
   }
  },
  "tecnologias": [
@@ -23,43 +23,43 @@
    "titulo": "Ciclo combinado",
    "renovable": false,
    "familia": "gas",
-   "valor": 8861
+   "valor": 8983
   },
   {
    "titulo": "Eólica",
    "renovable": true,
    "familia": "eolica",
-   "valor": 6389
+   "valor": 6295
   },
   {
    "titulo": "Nuclear",
    "renovable": false,
    "familia": "nuclear",
-   "valor": 6105
+   "valor": 6107
   },
   {
    "titulo": "Autoproductores",
    "renovable": false,
    "familia": "otras",
-   "valor": 2650
+   "valor": 2647
   },
   {
    "titulo": "Cogeneración y residuos",
    "renovable": false,
    "familia": "gas",
-   "valor": 2107
+   "valor": 2108
   },
   {
    "titulo": "Hidráulica",
    "renovable": true,
    "familia": "hidraulica",
-   "valor": 1480
+   "valor": 1195
   },
   {
    "titulo": "Biomasa",
    "renovable": true,
    "familia": "otras",
-   "valor": 438
+   "valor": 444
   },
   {
    "titulo": "Carbón",
@@ -71,13 +71,13 @@
    "titulo": "Turbina de vapor",
    "renovable": false,
    "familia": "otras",
-   "valor": 231
+   "valor": 232
   },
   {
    "titulo": "Turbinación bombeo",
    "renovable": false,
    "familia": "hidraulica",
-   "valor": 227
+   "valor": 214
   },
   {
    "titulo": "Solar fotovoltaica",
@@ -89,7 +89,7 @@
    "titulo": "Solar térmica",
    "renovable": true,
    "familia": "solar",
-   "valor": 22
+   "valor": 24
   }
  ],
  "nombres_tec": {
@@ -2690,37 +2690,65 @@
    }
   },
   {
-   "t": "2026-12-10T04:55:00+01:00",
-   "total": 28789,
-   "renovable": 29,
+   "t": "2026-12-10T05:00:00+01:00",
+   "total": 28417,
+   "renovable": 28.7,
    "mix": {
-    "solar": 52,
-    "eolica": 6389,
-    "hidraulica": 1707,
-    "nuclear": 6105,
-    "gas": 10968,
+    "solar": 54,
+    "eolica": 6321,
+    "hidraulica": 1568,
+    "nuclear": 6106,
+    "gas": 10799,
     "carbon": 249,
-    "otras": 3319
+    "otras": 3320
    },
    "tec": {
-    "nuc": 6105,
-    "eol": 6389,
-    "hid": 1480,
+    "nuc": 6106,
+    "eol": 6321,
+    "hid": 1342,
     "solFot": 30,
-    "solTer": 22,
-    "cc": 8861,
-    "cogenResto": 2107,
+    "solTer": 24,
+    "cc": 8659,
+    "cogenResto": 2140,
     "car": 249,
     "aut": 2650,
     "bio": 438,
-    "turb": 227,
-    "vap": 231
+    "turb": 226,
+    "vap": 232
+   }
+  },
+  {
+   "t": "2026-12-10T05:10:00+01:00",
+   "total": 28528,
+   "renovable": 28,
+   "mix": {
+    "solar": 54,
+    "eolica": 6295,
+    "hidraulica": 1409,
+    "nuclear": 6107,
+    "gas": 11091,
+    "carbon": 249,
+    "otras": 3323
+   },
+   "tec": {
+    "nuc": 6107,
+    "eol": 6295,
+    "hid": 1195,
+    "solFot": 30,
+    "solTer": 24,
+    "cc": 8983,
+    "cogenResto": 2108,
+    "car": 249,
+    "aut": 2647,
+    "bio": 444,
+    "turb": 214,
+    "vap": 232
    }
   }
  ],
  "demanda": {
-  "actual": 25803,
-  "t": "2026-12-10T04:50:00.000+01:00",
+  "actual": 26234,
+  "t": "2026-12-10T05:05:00.000+01:00",
   "real": [
    {
     "t": "2026-12-09T05:20:00.000+01:00",
@@ -3007,8 +3035,12 @@
     "v": 25739
    },
    {
-    "t": "2026-12-10T04:50:00.000+01:00",
-    "v": 25803
+    "t": "2026-12-10T05:00:00.000+01:00",
+    "v": 25761
+   },
+   {
+    "t": "2026-12-10T05:05:00.000+01:00",
+    "v": 26234
    }
   ],
   "prevista": [
@@ -3299,6 +3331,10 @@
    {
     "t": "2026-12-10T05:00:00.000+01:00",
     "v": 25735
+   },
+   {
+    "t": "2026-12-10T05:15:00.000+01:00",
+    "v": 25930
    }
   ]
  }
