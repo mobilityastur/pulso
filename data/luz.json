@@ -1,21 +1,21 @@
 {
- "actualizado": "2026-12-12T23:01:18.826Z",
+ "actualizado": "2026-12-12T23:15:39.402Z",
  "fuente": "Red Eléctrica · tiempo real (península)",
  "resolucion": "realtime",
  "unidad": "MW",
  "ambito": "Península",
  "ahora": {
-  "t": "2026-12-12T23:55:00+01:00",
-  "total": 32889,
-  "renovable": 28.7,
+  "t": "2026-12-13T00:10:00+01:00",
+  "total": 33413,
+  "renovable": 29.8,
   "mix": {
-   "solar": 161,
-   "eolica": 4685,
-   "hidraulica": 4804,
+   "solar": 171,
+   "eolica": 4462,
+   "hidraulica": 5555,
    "nuclear": 6099,
-   "gas": 13778,
+   "gas": 13797,
    "carbon": 0,
-   "otras": 3362
+   "otras": 3329
   }
  },
  "tecnologias": [
@@ -23,7 +23,7 @@
    "titulo": "Ciclo combinado",
    "renovable": false,
    "familia": "gas",
-   "valor": 11856
+   "valor": 11893
   },
   {
    "titulo": "Nuclear",
@@ -32,58 +32,58 @@
    "valor": 6099
   },
   {
-   "titulo": "Eólica",
-   "renovable": true,
-   "familia": "eolica",
-   "valor": 4685
-  },
-  {
    "titulo": "Hidráulica",
    "renovable": true,
    "familia": "hidraulica",
-   "valor": 4038
+   "valor": 4776
+  },
+  {
+   "titulo": "Eólica",
+   "renovable": true,
+   "familia": "eolica",
+   "valor": 4462
   },
   {
    "titulo": "Autoproductores",
    "renovable": false,
    "familia": "otras",
-   "valor": 2588
+   "valor": 2552
   },
   {
    "titulo": "Cogeneración y residuos",
    "renovable": false,
    "familia": "gas",
-   "valor": 1922
+   "valor": 1904
   },
   {
    "titulo": "Turbinación bombeo",
    "renovable": false,
    "familia": "hidraulica",
-   "valor": 766
+   "valor": 779
   },
   {
    "titulo": "Biomasa",
    "renovable": true,
    "familia": "otras",
-   "valor": 544
+   "valor": 546
   },
   {
    "titulo": "Turbina de vapor",
    "renovable": false,
    "familia": "otras",
-   "valor": 230
+   "valor": 231
   },
   {
    "titulo": "Solar fotovoltaica",
    "renovable": true,
    "familia": "solar",
-   "valor": 117
+   "valor": 128
   },
   {
    "titulo": "Solar térmica",
    "renovable": true,
    "familia": "solar",
-   "valor": 44
+   "valor": 43
   }
  ],
  "nombres_tec": {
@@ -2317,36 +2317,90 @@
    }
   },
   {
-   "t": "2026-12-12T23:55:00+01:00",
-   "total": 32889,
-   "renovable": 28.7,
+   "t": "2026-12-13T00:00:00+01:00",
+   "total": 33162,
+   "renovable": 29.4,
    "mix": {
-    "solar": 161,
-    "eolica": 4685,
-    "hidraulica": 4804,
-    "nuclear": 6099,
-    "gas": 13778,
+    "solar": 160,
+    "eolica": 4610,
+    "hidraulica": 5229,
+    "nuclear": 6106,
+    "gas": 13694,
     "carbon": 0,
-    "otras": 3362
+    "otras": 3363
+   },
+   "tec": {
+    "nuc": 6106,
+    "eol": 4610,
+    "hid": 4442,
+    "solFot": 117,
+    "solTer": 43,
+    "cc": 11760,
+    "cogenResto": 1934,
+    "aut": 2588,
+    "bio": 544,
+    "turb": 787,
+    "vap": 231
+   }
+  },
+  {
+   "t": "2026-12-13T00:00:00+01:00",
+   "total": 33162,
+   "renovable": 29.4,
+   "mix": {
+    "solar": 160,
+    "eolica": 4610,
+    "hidraulica": 5229,
+    "nuclear": 6106,
+    "gas": 13694,
+    "carbon": 0,
+    "otras": 3363
+   },
+   "tec": {
+    "nuc": 6106,
+    "eol": 4610,
+    "hid": 4442,
+    "solFot": 117,
+    "solTer": 43,
+    "cc": 11760,
+    "cogenResto": 1934,
+    "aut": 2588,
+    "bio": 544,
+    "turb": 787,
+    "vap": 231
+   }
+  },
+  {
+   "t": "2026-12-13T00:10:00+01:00",
+   "total": 33413,
+   "renovable": 29.8,
+   "mix": {
+    "solar": 171,
+    "eolica": 4462,
+    "hidraulica": 5555,
+    "nuclear": 6099,
+    "gas": 13797,
+    "carbon": 0,
+    "otras": 3329
    },
    "tec": {
     "nuc": 6099,
-    "eol": 4685,
-    "hid": 4038,
-    "solFot": 117,
-    "solTer": 44,
-    "cc": 11856,
-    "cogenResto": 1922,
-    "aut": 2588,
-    "bio": 544,
-    "turb": 766,
-    "vap": 230
+    "eol": 4462,
+    "hid": 4776,
+    "solFot": 128,
+    "solTer": 43,
+    "cc": 11893,
+    "cogenResto": 1904,
+    "aut": 2552,
+    "bio": 546,
+    "turb": 779,
+    "vap": 231
    }
   }
  ],
  "demanda": {
-  "actual": 29145,
-  "t": "2026-12-12T23:50:00.000+01:00",
+  "actual": 28704,
+  "t": "2026-12-13T00:05:00.000+01:00",
   "real": [
    {
     "t": "2026-12-12T00:20:00.000+01:00",
@@ -2633,8 +2687,12 @@
     "v": 29450
    },
    {
-    "t": "2026-12-12T23:50:00.000+01:00",
-    "v": 29145
+    "t": "2026-12-13T00:00:00.000+01:00",
+    "v": 28726
+   },
+   {
+    "t": "2026-12-13T00:05:00.000+01:00",
+    "v": 28704
    }
   ],
   "prevista": [
@@ -2925,6 +2983,10 @@
    {
     "t": "2026-12-13T00:00:00.000+01:00",
     "v": 28612
+   },
+   {
+    "t": "2026-12-13T00:15:00.000+01:00",
+    "v": 28045
    }
   ]
  }
