@@ -1,21 +1,21 @@
 {
- "actualizado": "2026-12-12T07:45:47.623Z",
+ "actualizado": "2026-12-12T08:01:05.896Z",
  "fuente": "Red Eléctrica · tiempo real (península)",
  "resolucion": "realtime",
  "unidad": "MW",
  "ambito": "Península",
  "ahora": {
-  "t": "2026-12-12T08:40:00+01:00",
-  "total": 31885,
-  "renovable": 42.2,
+  "t": "2026-12-12T08:55:00+01:00",
+  "total": 32654,
+  "renovable": 44.3,
   "mix": {
-   "solar": 927,
-   "eolica": 8910,
-   "hidraulica": 3947,
+   "solar": 2435,
+   "eolica": 8950,
+   "hidraulica": 2893,
    "nuclear": 6104,
-   "gas": 8575,
+   "gas": 8860,
    "carbon": 0,
-   "otras": 3422
+   "otras": 3412
   }
  },
  "tecnologias": [
@@ -23,13 +23,13 @@
    "titulo": "Eólica",
    "renovable": true,
    "familia": "eolica",
-   "valor": 8910
+   "valor": 8950
   },
   {
    "titulo": "Ciclo combinado",
    "renovable": false,
    "familia": "gas",
-   "valor": 6620
+   "valor": 6884
   },
   {
    "titulo": "Nuclear",
@@ -38,40 +38,40 @@
    "valor": 6104
   },
   {
-   "titulo": "Hidráulica",
-   "renovable": true,
-   "familia": "hidraulica",
-   "valor": 3080
-  },
-  {
    "titulo": "Autoproductores",
    "renovable": false,
    "familia": "otras",
-   "valor": 2588
+   "valor": 2594
   },
   {
-   "titulo": "Cogeneración y residuos",
-   "renovable": false,
-   "familia": "gas",
-   "valor": 1955
+   "titulo": "Hidráulica",
+   "renovable": true,
+   "familia": "hidraulica",
+   "valor": 2562
   },
   {
    "titulo": "Solar fotovoltaica",
    "renovable": true,
    "familia": "solar",
-   "valor": 912
+   "valor": 2421
   },
   {
-   "titulo": "Turbinación bombeo",
+   "titulo": "Cogeneración y residuos",
    "renovable": false,
-   "familia": "hidraulica",
-   "valor": 867
+   "familia": "gas",
+   "valor": 1976
   },
   {
    "titulo": "Biomasa",
    "renovable": true,
    "familia": "otras",
-   "valor": 537
+   "valor": 526
+  },
+  {
+   "titulo": "Turbinación bombeo",
+   "renovable": false,
+   "familia": "hidraulica",
+   "valor": 331
   },
   {
    "titulo": "Turbina de vapor",
@@ -83,13 +83,13 @@
    "titulo": "Baterías",
    "renovable": false,
    "familia": "otras",
-   "valor": 67
+   "valor": 62
   },
   {
    "titulo": "Solar térmica",
    "renovable": true,
    "familia": "solar",
-   "valor": 15
+   "valor": 14
   }
  ],
  "nombres_tec": {
@@ -155,34 +155,6 @@
   }
  },
  "serie": [
-  {
-   "t": "2026-12-11T09:00:00+01:00",
-   "total": 41535,
-   "renovable": 45.3,
-   "mix": {
-    "solar": 2782,
-    "eolica": 10959,
-    "hidraulica": 5386,
-    "nuclear": 6107,
-    "gas": 12632,
-    "carbon": 0,
-    "otras": 3669
-   },
-   "tec": {
-    "nuc": 6107,
-    "eol": 10959,
-    "hid": 4540,
-    "solFot": 2759,
-    "solTer": 23,
-    "cc": 10499,
-    "cogenResto": 2133,
-    "aut": 2769,
-    "bio": 545,
-    "turb": 846,
-    "bat": 53,
-    "vap": 302
-   }
-  },
   {
    "t": "2026-12-11T09:20:00+01:00",
    "total": 43197,
@@ -2627,16 +2599,40 @@
     "bat": 67,
     "vap": 230
    }
+  },
+  {
+   "t": "2026-12-12T08:55:00+01:00",
+   "total": 32654,
+   "renovable": 44.3,
+   "mix": {
+    "solar": 2435,
+    "eolica": 8950,
+    "hidraulica": 2893,
+    "nuclear": 6104,
+    "gas": 8860,
+    "carbon": 0,
+    "otras": 3412
+   },
+   "tec": {
+    "nuc": 6104,
+    "eol": 8950,
+    "hid": 2562,
+    "solFot": 2421,
+    "solTer": 14,
+    "cc": 6884,
+    "cogenResto": 1976,
+    "aut": 2594,
+    "bio": 526,
+    "turb": 331,
+    "bat": 62,
+    "vap": 230
+   }
   }
  ],
  "demanda": {
-  "actual": 29726,
-  "t": "2026-12-12T08:35:00.000+01:00",
+  "actual": 30065,
+  "t": "2026-12-12T08:50:00.000+01:00",
   "real": [
-   {
-    "t": "2026-12-11T09:00:00.000+01:00",
-    "v": 38821
-   },
    {
     "t": "2026-12-11T09:20:00.000+01:00",
     "v": 40039
@@ -2918,15 +2914,15 @@
     "v": 29284
    },
    {
-    "t": "2026-12-12T08:35:00.000+01:00",
-    "v": 29726
+    "t": "2026-12-12T08:40:00.000+01:00",
+    "v": 29875
+   },
+   {
+    "t": "2026-12-12T08:50:00.000+01:00",
+    "v": 30065
    }
   ],
   "prevista": [
-   {
-    "t": "2026-12-11T09:00:00.000+01:00",
-    "v": 39065
-   },
    {
     "t": "2026-12-11T09:20:00.000+01:00",
     "v": 39327
@@ -3212,8 +3208,8 @@
     "v": 30164
    },
    {
-    "t": "2026-12-12T08:45:00.000+01:00",
-    "v": 30433
+    "t": "2026-12-12T09:00:00.000+01:00",
+    "v": 31069
    }
   ]
  }
