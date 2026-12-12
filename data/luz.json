@@ -1,21 +1,21 @@
 {
- "actualizado": "2026-12-12T07:01:13.723Z",
+ "actualizado": "2026-12-12T07:15:42.334Z",
  "fuente": "Red Eléctrica · tiempo real (península)",
  "resolucion": "realtime",
  "unidad": "MW",
  "ambito": "Península",
  "ahora": {
-  "t": "2026-12-12T07:55:00+01:00",
-  "total": 30000,
-  "renovable": 39.6,
+  "t": "2026-12-12T08:10:00+01:00",
+  "total": 30341,
+  "renovable": 40.5,
   "mix": {
-   "solar": 149,
-   "eolica": 9225,
-   "hidraulica": 2213,
-   "nuclear": 6100,
-   "gas": 8893,
+   "solar": 162,
+   "eolica": 9150,
+   "hidraulica": 2728,
+   "nuclear": 6109,
+   "gas": 8762,
    "carbon": 0,
-   "otras": 3420
+   "otras": 3430
   }
  },
  "tecnologias": [
@@ -23,37 +23,37 @@
    "titulo": "Eólica",
    "renovable": true,
    "familia": "eolica",
-   "valor": 9225
+   "valor": 9150
   },
   {
    "titulo": "Ciclo combinado",
    "renovable": false,
    "familia": "gas",
-   "valor": 6896
+   "valor": 6773
   },
   {
    "titulo": "Nuclear",
    "renovable": false,
    "familia": "nuclear",
-   "valor": 6100
+   "valor": 6109
   },
   {
    "titulo": "Autoproductores",
    "renovable": false,
    "familia": "otras",
-   "valor": 2596
-  },
-  {
-   "titulo": "Cogeneración y residuos",
-   "renovable": false,
-   "familia": "gas",
-   "valor": 1997
+   "valor": 2595
   },
   {
    "titulo": "Hidráulica",
    "renovable": true,
    "familia": "hidraulica",
-   "valor": 1981
+   "valor": 2440
+  },
+  {
+   "titulo": "Cogeneración y residuos",
+   "renovable": false,
+   "familia": "gas",
+   "valor": 1989
   },
   {
    "titulo": "Biomasa",
@@ -65,7 +65,7 @@
    "titulo": "Turbinación bombeo",
    "renovable": false,
    "familia": "hidraulica",
-   "valor": 232
+   "valor": 288
   },
   {
    "titulo": "Turbina de vapor",
@@ -77,13 +77,13 @@
    "titulo": "Solar fotovoltaica",
    "renovable": true,
    "familia": "solar",
-   "valor": 134
+   "valor": 147
   },
   {
    "titulo": "Baterías",
    "renovable": false,
    "familia": "otras",
-   "valor": 55
+   "valor": 66
   },
   {
    "titulo": "Solar térmica",
@@ -2601,37 +2601,65 @@
    }
   },
   {
-   "t": "2026-12-12T07:55:00+01:00",
-   "total": 30000,
-   "renovable": 39.6,
+   "t": "2026-12-12T08:00:00+01:00",
+   "total": 29914,
+   "renovable": 40,
    "mix": {
-    "solar": 149,
-    "eolica": 9225,
-    "hidraulica": 2213,
-    "nuclear": 6100,
-    "gas": 8893,
+    "solar": 148,
+    "eolica": 9211,
+    "hidraulica": 2347,
+    "nuclear": 6106,
+    "gas": 8688,
     "carbon": 0,
-    "otras": 3420
+    "otras": 3414
    },
    "tec": {
-    "nuc": 6100,
-    "eol": 9225,
-    "hid": 1981,
-    "solFot": 134,
+    "nuc": 6106,
+    "eol": 9211,
+    "hid": 2073,
+    "solFot": 133,
     "solTer": 15,
-    "cc": 6896,
-    "cogenResto": 1997,
+    "cc": 6720,
+    "cogenResto": 1968,
     "aut": 2596,
     "bio": 539,
-    "turb": 232,
-    "bat": 55,
+    "turb": 274,
+    "bat": 50,
+    "vap": 229
+   }
+  },
+  {
+   "t": "2026-12-12T08:10:00+01:00",
+   "total": 30341,
+   "renovable": 40.5,
+   "mix": {
+    "solar": 162,
+    "eolica": 9150,
+    "hidraulica": 2728,
+    "nuclear": 6109,
+    "gas": 8762,
+    "carbon": 0,
+    "otras": 3430
+   },
+   "tec": {
+    "nuc": 6109,
+    "eol": 9150,
+    "hid": 2440,
+    "solFot": 147,
+    "solTer": 15,
+    "cc": 6773,
+    "cogenResto": 1989,
+    "aut": 2595,
+    "bio": 539,
+    "turb": 288,
+    "bat": 66,
     "vap": 230
    }
   }
  ],
  "demanda": {
-  "actual": 28260,
-  "t": "2026-12-12T07:50:00.000+01:00",
+  "actual": 28564,
+  "t": "2026-12-12T08:05:00.000+01:00",
   "real": [
    {
     "t": "2026-12-11T08:20:00.000+01:00",
@@ -2918,8 +2946,12 @@
     "v": 28181
    },
    {
-    "t": "2026-12-12T07:50:00.000+01:00",
-    "v": 28260
+    "t": "2026-12-12T08:00:00.000+01:00",
+    "v": 28197
+   },
+   {
+    "t": "2026-12-12T08:05:00.000+01:00",
+    "v": 28564
    }
   ],
   "prevista": [
@@ -3210,6 +3242,10 @@
    {
     "t": "2026-12-12T08:00:00.000+01:00",
     "v": 28567
+   },
+   {
+    "t": "2026-12-12T08:15:00.000+01:00",
+    "v": 29035
    }
   ]
  }
