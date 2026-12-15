@@ -3,7 +3,7 @@ name: Actualizar agua (embalses)
 on:
   workflow_dispatch: {}
   schedule:
-    - cron: '23 8,14,20 * * *'   # el MITECO publica los martes; se comprueba tres veces al día
+    - cron: '23 8,14,20 * * 2,3'   # el MITECO publica los martes; se comprueba martes y miércoles
 
 permissions:
   contents: write
@@ -19,14 +19,42 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
+      - name: Comprobar si hay nueva publicación
+        id: check
+        run: |
+          if [ "${{ github.event_name }}" != "schedule" ]; then
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          U="https://www.miteco.gob.es/content/dam/miteco/es/agua/temas/evaluacion-de-los-recursos-hidricos/boletin-hidrologico/Historico-de-embalses/BD-Embalses.zip"
+          LM=$(curl -sSIL --max-time 20 -A "Mozilla/5.0 (Pulso; github.com/mobilityastur/pulso)" "$U" | awk -F': ' 'tolower($1)=="last-modified"{val=$2} END{gsub(/\r/,"",val); print val}')
+          echo "Last-Modified: ${LM:-desconocido}"
+          SKIP=$(LM="$LM" python3 -c '
+          import json, email.utils, datetime, os
+          lm = os.environ.get("LM", "").strip()
+          try:
+              lm_dt = email.utils.parsedate_to_datetime(lm)
+              if lm_dt.tzinfo is None:
+                  lm_dt = lm_dt.replace(tzinfo=datetime.timezone.utc)
+              act = json.load(open("data/agua.json"))["actualizado"]
+              act_dt = datetime.datetime.fromisoformat(act.replace("Z", "+00:00"))
+              print("true" if lm_dt <= act_dt else "false")
+          except Exception:
+              print("false")
+          ')
+          echo "skip=$SKIP" >> "$GITHUB_OUTPUT"
+
       - uses: actions/setup-node@v5
+        if: steps.check.outputs.skip != 'true'
         with:
           node-version: 22
 
       - name: Instalar mdbtools
+        if: steps.check.outputs.skip != 'true'
         run: sudo apt-get update -qq && sudo apt-get install -y -qq mdbtools
 
       - name: "Descargar BD-Embalses (con reanudación, el servidor corta descargas largas)"
+        if: steps.check.outputs.skip != 'true'
         run: |
           U="https://www.miteco.gob.es/content/dam/miteco/es/agua/temas/evaluacion-de-los-recursos-hidricos/boletin-hidrologico/Historico-de-embalses/BD-Embalses.zip"
           rm -f bd.zip
@@ -38,6 +66,7 @@ jobs:
           unzip -q -o bd.zip -d bd
 
       - name: Exportar y procesar
+        if: steps.check.outputs.skip != 'true'
         run: |
           F=$(ls bd/*.mdb bd/*.accdb | head -1)
           T=$(mdb-tables -1 "$F" | grep -i embalse | head -1)
@@ -47,6 +76,7 @@ jobs:
           node scripts/agua.mjs /tmp/embalses.csv
 
       - name: Guardar cambios
+        if: steps.check.outputs.skip != 'true'
         run: |
           git config user.name  "github-actions[bot]"
           git config user.email "41898213+github-actions[bot]@users.noreply.github.com"
