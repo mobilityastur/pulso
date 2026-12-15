@@ -1,21 +1,21 @@
 {
- "actualizado": "2026-12-15T07:45:44.925Z",
+ "actualizado": "2026-12-15T08:01:12.381Z",
  "fuente": "Red Eléctrica · tiempo real (península)",
  "resolucion": "realtime",
  "unidad": "MW",
  "ambito": "Península",
  "ahora": {
-  "t": "2026-12-15T08:40:00+01:00",
-  "total": 39236,
-  "renovable": 23.8,
+  "t": "2026-12-15T08:55:00+01:00",
+  "total": 39933,
+  "renovable": 25.5,
   "mix": {
-   "solar": 511,
-   "eolica": 2618,
-   "hidraulica": 7197,
+   "solar": 1888,
+   "eolica": 2516,
+   "hidraulica": 6722,
    "nuclear": 6106,
-   "gas": 18934,
+   "gas": 18850,
    "carbon": 250,
-   "otras": 3620
+   "otras": 3601
   }
  },
  "tecnologias": [
@@ -23,7 +23,7 @@
    "titulo": "Ciclo combinado",
    "renovable": false,
    "familia": "gas",
-   "valor": 16805
+   "valor": 16729
   },
   {
    "titulo": "Nuclear",
@@ -35,43 +35,43 @@
    "titulo": "Hidráulica",
    "renovable": true,
    "familia": "hidraulica",
-   "valor": 5684
+   "valor": 5251
   },
   {
    "titulo": "Autoproductores",
    "renovable": false,
    "familia": "otras",
-   "valor": 2724
+   "valor": 2723
   },
   {
    "titulo": "Eólica",
    "renovable": true,
    "familia": "eolica",
-   "valor": 2618
+   "valor": 2516
   },
   {
    "titulo": "Cogeneración y residuos",
    "renovable": false,
    "familia": "gas",
-   "valor": 2129
-  },
-  {
-   "titulo": "Turbinación bombeo",
-   "renovable": false,
-   "familia": "hidraulica",
-   "valor": 1513
+   "valor": 2121
   },
   {
    "titulo": "Solar fotovoltaica",
    "renovable": true,
    "familia": "solar",
-   "valor": 511
+   "valor": 1888
+  },
+  {
+   "titulo": "Turbinación bombeo",
+   "renovable": false,
+   "familia": "hidraulica",
+   "valor": 1471
   },
   {
    "titulo": "Biomasa",
    "renovable": true,
    "familia": "otras",
-   "valor": 511
+   "valor": 513
   },
   {
    "titulo": "Turbina de vapor",
@@ -89,7 +89,7 @@
    "titulo": "Baterías",
    "renovable": false,
    "familia": "otras",
-   "valor": 85
+   "valor": 65
   }
  ],
  "nombres_tec": {
@@ -160,34 +160,6 @@
   }
  },
  "serie": [
-  {
-   "t": "2026-12-14T09:00:00+01:00",
-   "total": 40350,
-   "renovable": 32.9,
-   "mix": {
-    "solar": 2931,
-    "eolica": 5263,
-    "hidraulica": 5093,
-    "nuclear": 6108,
-    "gas": 17106,
-    "carbon": 248,
-    "otras": 3601
-   },
-   "tec": {
-    "nuc": 6108,
-    "eol": 5263,
-    "hid": 4564,
-    "solFot": 2931,
-    "cc": 15094,
-    "cogenResto": 2012,
-    "car": 248,
-    "aut": 2664,
-    "bio": 501,
-    "turb": 529,
-    "bat": 85,
-    "vap": 351
-   }
-  },
   {
    "t": "2026-12-14T09:20:00+01:00",
    "total": 42999,
@@ -2684,16 +2656,40 @@
     "bat": 85,
     "vap": 300
    }
+  },
+  {
+   "t": "2026-12-15T08:55:00+01:00",
+   "total": 39933,
+   "renovable": 25.5,
+   "mix": {
+    "solar": 1888,
+    "eolica": 2516,
+    "hidraulica": 6722,
+    "nuclear": 6106,
+    "gas": 18850,
+    "carbon": 250,
+    "otras": 3601
+   },
+   "tec": {
+    "nuc": 6106,
+    "eol": 2516,
+    "hid": 5251,
+    "solFot": 1888,
+    "cc": 16729,
+    "cogenResto": 2121,
+    "car": 250,
+    "aut": 2723,
+    "bio": 513,
+    "turb": 1471,
+    "bat": 65,
+    "vap": 300
+   }
   }
  ],
  "demanda": {
-  "actual": 38875,
-  "t": "2026-12-15T08:35:00.000+01:00",
+  "actual": 38807,
+  "t": "2026-12-15T08:50:00.000+01:00",
   "real": [
-   {
-    "t": "2026-12-14T09:00:00.000+01:00",
-    "v": 38413
-   },
    {
     "t": "2026-12-14T09:20:00.000+01:00",
     "v": 39416
@@ -2975,15 +2971,15 @@
     "v": 38507
    },
    {
-    "t": "2026-12-15T08:35:00.000+01:00",
-    "v": 38875
+    "t": "2026-12-15T08:40:00.000+01:00",
+    "v": 38714
+   },
+   {
+    "t": "2026-12-15T08:50:00.000+01:00",
+    "v": 38807
    }
   ],
   "prevista": [
-   {
-    "t": "2026-12-14T09:00:00.000+01:00",
-    "v": 38980
-   },
    {
     "t": "2026-12-14T09:20:00.000+01:00",
     "v": 39470
@@ -3269,8 +3265,8 @@
     "v": 38855
    },
    {
-    "t": "2026-12-15T08:45:00.000+01:00",
-    "v": 38985
+    "t": "2026-12-15T09:00:00.000+01:00",
+    "v": 39245
    }
   ]
  }
