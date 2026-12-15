@@ -4,7 +4,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { tipoDe, TIPOS_NOMBRES, TIPO_CALOR } from './tipos-industria.mjs';
+import { tipoDe, TIPO_CALOR } from './tipos-industria.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DATA = path.join(ROOT, 'data');
@@ -12,16 +12,53 @@ const TZ = 'Europe/Madrid';
 const UA = 'Pulso/1.0 (+https://github.com/mobilityastur/pulso)';
 
 // ---------- utilidades ----------
-const readJSON = (f, def) => { try { return JSON.parse(fs.readFileSync(path.join(DATA, f), 'utf8')); } catch { return def; } };
-const writeJSON = (f, obj) => fs.writeFileSync(path.join(DATA, f), JSON.stringify(obj, null, 1) + '\n');
+const readJSON = (f, def, dir = DATA) => { try { return JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')); } catch { return def; } };
+const writeJSON = (f, obj, dir = DATA) => fs.writeFileSync(path.join(dir, f), JSON.stringify(obj) + '\n');
+
+function cloneSin(obj, ignoreKeys) {
+  if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return obj;
+  const out = { ...obj };
+  for (const k of ignoreKeys) delete out[k];
+  return out;
+}
+
+export function writeIfDataChanged(f, obj, ignoreKeys = ['actualizado'], dir = DATA) {
+  const fp = path.join(dir, f);
+  let prev = null;
+  try { prev = JSON.parse(fs.readFileSync(fp, 'utf8')); } catch {}
+  const cleanObj = JSON.parse(JSON.stringify(obj));
+  if (prev && JSON.stringify(cloneSin(prev, ignoreKeys)) === JSON.stringify(cloneSin(cleanObj, ignoreKeys))) {
+    return false;
+  }
+  fs.writeFileSync(fp, JSON.stringify(cleanObj) + '\n');
+  return true;
+}
 
 // Fecha local de Madrid en formato YYYY-MM-DDTHH:MM
-function madridLocal(date) {
+export function madridLocal(date) {
   const p = Object.fromEntries(new Intl.DateTimeFormat('en-CA', {
     timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit',
     hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
   }).formatToParts(date).map(x => [x.type, x.value]));
   return `${p.year}-${p.month}-${p.day}T${p.hour}:${p.minute}`;
+}
+
+export function addDays(ymd, delta) {
+  const [y, m, d] = ymd.split('-').map(Number);
+  return new Date(Date.UTC(y, m - 1, d + delta)).toISOString().slice(0, 10);
+}
+
+export function offsetMadrid(d) {
+  const tz = new Intl.DateTimeFormat('en-US', { timeZone: TZ, timeZoneName: 'longOffset' }).formatToParts(d).find(p => p.type === 'timeZoneName').value;
+  return tz.replace('GMT', '') || '+00:00';
+}
+
+export function tsMadridISO(tsStr) {
+  const clean = String(tsStr).trim().replace(' ', 'T').slice(0, 16);
+  const off1 = offsetMadrid(new Date(`${clean}:00Z`));
+  const ms1 = Date.parse(`${clean}:00${off1}`);
+  const off2 = Number.isFinite(ms1) ? offsetMadrid(new Date(ms1)) : off1;
+  return `${clean}:00${off2}`;
 }
 
 async function getJSON(url, tries = 3) {
@@ -96,54 +133,40 @@ const CURVAS = ['DEMANDAAU', 'DEMANDA'];
 const NO_GEN = new Set(['ts', 'dem', 'inter', 'icb', 'conb', 'consBat', 'dif', 'gnhd',
   'expAnd', 'expMar', 'expPor', 'expFra', 'expTot', 'impFra', 'impPor', 'impMar', 'impAnd', 'impTot']);
 
-function offsetMadrid(d) {
-  const tz = new Intl.DateTimeFormat('en-US', { timeZone: TZ, timeZoneName: 'longOffset' }).formatToParts(d).find(p => p.type === 'timeZoneName').value;
-  return tz.replace('GMT', '') || '+00:00';
-}
-
-async function luzTiempoReal() {
-  const ahora = new Date();
-  const dias = [new Date(ahora.getTime() - 86400e3), ahora].map(d => madridLocal(d).slice(0, 10));
-  const filas = [];
-  for (const fecha of dias) {
-    let ok = false;
-    for (const curva of CURVAS) {
-      const txt = await getText(`${REE_TR}?callback=cb&curva=${curva}&fecha=${fecha}`);
-      const a = txt.indexOf('{'), b = txt.lastIndexOf('}');
-      let json = null;
-      try { json = JSON.parse(txt.slice(a, b + 1)); } catch {}
-      if (json?.valoresHorariosGeneracion?.length) {
-        filas.push(...json.valoresHorariosGeneracion); ok = true;
-        if (curva !== CURVAS[0]) console.log(`[luz] curva válida: ${curva}`);
-        break;
-      }
-      console.warn(`[luz] curva ${curva} ${fecha}: ${txt.slice(0, 160).replace(/\s+/g, ' ')}`);
-    }
-    if (!ok && fecha === dias[1]) throw new Error('el servicio de tiempo real no devolvió datos');
+export function procesarFilasTR(filas, ahora = new Date()) {
+  const porTs = new Map();
+  for (const f of filas) {
+    if (f?.ts != null) porTs.set(String(f.ts), f);
   }
-  if (!filas.length) throw new Error('sin valoresHorariosGeneracion');
-  const desconocidas = Object.keys(filas[0]).filter(k => !TR[k] && !NO_GEN.has(k));
-  console.log(`[luz] tiempo real · claves: ${Object.keys(filas[0]).join(',')}${desconocidas.length ? ` · sin mapear: ${desconocidas.join(',')}` : ''}`);
+  const unicas = [...porTs.values()];
+  if (!unicas.length) throw new Error('sin valoresHorariosGeneracion');
+  const desconocidas = Object.keys(unicas[0]).filter(k => !TR[k] && !NO_GEN.has(k));
+  console.log(`[luz] tiempo real · claves: ${Object.keys(unicas[0]).join(',')}${desconocidas.length ? ` · sin mapear: ${desconocidas.join(',')}` : ''}`);
 
-  const off = offsetMadrid(ahora);
-  const puntos = filas
-    .map(f => ({ ...f, t: `${String(f.ts).replace(' ', 'T')}:00${off}` }))
-    .filter(f => Date.parse(f.t) <= ahora.getTime() && ahora.getTime() - Date.parse(f.t) <= 24 * 3600e3)
+  const ahoraMs = ahora.getTime();
+  const puntos = unicas
+    .map(f => ({ ...f, t: tsMadridISO(f.ts) }))
+    .filter(f => {
+      const ms = Date.parse(f.t);
+      return Number.isFinite(ms) && ms <= ahoraMs && ahoraMs - ms <= 24 * 3600e3;
+    })
     .map(f => {
       const fam = Object.fromEntries(FAMILIAS.map(x => [x.id, 0]));
       let total = 0, renov = 0;
       const tec = {};
-      for (const [k, [nombre, familia, ren]] of Object.entries(TR)) {
+      for (const [k, [, familia, ren]] of Object.entries(TR)) {
         if (k === 'sol' && ('solFot' in f)) continue; // evita contar la solar dos veces
         const v = Number(f[k]);
         if (!Number.isFinite(v) || v <= 0) continue;
         fam[familia] += v; total += v; if (ren) renov += v; tec[k] = v;
       }
-      return { t: f.t, total: Math.round(total), renovable: total ? Math.round(1000 * renov / total) / 10 : null,
-        mix: Object.fromEntries(Object.entries(fam).map(([k, v]) => [k, Math.round(v)])), _tec: tec, _dem: Number(f.dem) };
+      return {
+        t: f.t, total: Math.round(total), renovable: total ? Math.round(1000 * renov / total) / 10 : null,
+        mix: Object.fromEntries(Object.entries(fam).map(([k, v]) => [k, Math.round(v)])), _tec: tec,
+      };
     })
     .filter(p => p.total > 0 && Object.keys(p._tec).length >= 3)
-    .sort((a, b) => a.t.localeCompare(b.t));
+    .sort((a, b) => Date.parse(a.t) - Date.parse(b.t));
   if (puntos.length < 3) throw new Error('muy pocos puntos en tiempo real');
 
   // Reduce a un punto cada 20 minutos para que la gráfica sea ligera
@@ -152,16 +175,46 @@ async function luzTiempoReal() {
   const tecnologias = Object.entries(ultimo._tec)
     .map(([k, v]) => ({ titulo: TR[k][0], renovable: TR[k][2], familia: TR[k][1], valor: Math.round(v) }))
     .sort((a, b) => b.valor - a.valor);
-  const clean = ({ _tec, _dem, ...p }) => ({ ...p, tec: Object.fromEntries(Object.entries(_tec).map(([k, v]) => [k, Math.round(v)])) });
+  const clean = ({ _tec, ...p }) => ({ ...p, tec: Object.fromEntries(Object.entries(_tec).map(([k, v]) => [k, Math.round(v)])) });
   const usadas = new Set(serie.flatMap(p => Object.keys(p._tec)));
   const nombres_tec = Object.fromEntries([...usadas].map(k => [k, { n: TR[k][0], f: TR[k][1], r: TR[k][2] }]));
-  return { resolucion: 'realtime', unidad: 'MW', ambito: 'Península', ultimo: clean(ultimo), serie: serie.map(clean), tecnologias, nombres_tec,
-    fuente: 'Red Eléctrica · tiempo real (península)' };
+  return {
+    resolucion: 'realtime', unidad: 'MW', ambito: 'Península',
+    ultimo: clean(ultimo), serie: serie.map(clean), tecnologias, nombres_tec,
+    fuente: 'Red Eléctrica · tiempo real (península)',
+  };
+}
+
+async function luzTiempoReal() {
+  const ahora = new Date();
+  const hoy = madridLocal(ahora).slice(0, 10);
+  const dias = [addDays(hoy, -1), hoy];
+  const lotes = await Promise.all(dias.map(async (fecha, idx) => {
+    for (const curva of CURVAS) {
+      try {
+        const txt = await getText(`${REE_TR}?callback=cb&curva=${curva}&fecha=${fecha}`);
+        const a = txt.indexOf('{'), b = txt.lastIndexOf('}');
+        let json = null;
+        try { json = JSON.parse(txt.slice(a, b + 1)); } catch {}
+        if (json?.valoresHorariosGeneracion?.length) {
+          if (curva !== CURVAS[0]) console.log(`[luz] curva válida: ${curva}`);
+          return json.valoresHorariosGeneracion;
+        }
+        console.warn(`[luz] curva ${curva} ${fecha}: ${txt.slice(0, 160).replace(/\s+/g, ' ')}`);
+      } catch (e) {
+        if (idx === 1 && curva === CURVAS.at(-1)) throw e;
+        console.warn(`[luz] curva ${curva} ${fecha}: ${e.message}`);
+      }
+    }
+    if (idx === 1) throw new Error('el servicio de tiempo real no devolvió datos');
+    return [];
+  }));
+  return procesarFilasTR([...lotes[0], ...lotes[1]], ahora);
 }
 
 async function luzDiaria() {
   const fin = new Date();
-  const qq = `start_date=${madridLocal(new Date(fin.getTime() - 7 * 86400e3)).slice(0, 10)}T00:00&end_date=${madridLocal(fin)}`;
+  const qq = `start_date=${addDays(madridLocal(fin).slice(0, 10), -7)}T00:00&end_date=${madridLocal(fin)}`;
   const j = await getJSON(`${REE}/generacion/estructura-generacion?${qq}&time_trunc=day`);
   const gen = parseIncluded(j).filter(s => !/generaci[oó]n total/i.test(s.titulo));
   if (!gen.some(s => s.valores.length)) throw new Error('REData no devolvió generación');
@@ -187,22 +240,23 @@ async function luzDiaria() {
   return { resolucion: 'day', unidad: 'MWh', ambito: 'España', ultimo, serie, tecnologias, nombres_tec, fuente: 'Red Eléctrica · REData (diario)' };
 }
 
-async function luz() {
-  let g;
-  try { g = await luzTiempoReal(); }
-  catch (e) { console.warn(`[luz] tiempo real falló, uso el diario: ${e.message}`); g = await luzDiaria(); }
-
-  // Demanda en tiempo real (REData). Opcional.
-  let demanda = null;
+async function demandaTiempoReal() {
   try {
     const fin = new Date(), ini = new Date(fin.getTime() - 24 * 3600e3);
     const j = await getJSON(`${REE}/demanda/demanda-tiempo-real?start_date=${madridLocal(ini)}&end_date=${madridLocal(fin)}&time_trunc=hour`);
     const s = parseIncluded(j);
     const reduce = arr => arr.filter((v, i) => i === arr.length - 1 || new Date(v.t).getMinutes() % 20 === 0).map(v => ({ t: v.t, v: Math.round(v.v) }));
     const real = s.find(x => /real/i.test(x.titulo)), prev = s.find(x => /prevista/i.test(x.titulo));
-    if (real?.valores.length) demanda = { actual: Math.round(real.valores.at(-1).v), t: real.valores.at(-1).t, real: reduce(real.valores), prevista: prev ? reduce(prev.valores) : [] };
+    if (real?.valores.length) return { actual: Math.round(real.valores.at(-1).v), t: real.valores.at(-1).t, real: reduce(real.valores), prevista: prev ? reduce(prev.valores) : [] };
   } catch (e) { console.warn(`[luz] demanda falló: ${e.message}`); }
+  return null;
+}
 
+async function luz() {
+  const [g, demanda] = await Promise.all([
+    luzTiempoReal().catch(e => { console.warn(`[luz] tiempo real falló, uso el diario: ${e.message}`); return luzDiaria(); }),
+    demandaTiempoReal(),
+  ]);
   const u = g.ultimo;
   const out = {
     actualizado: new Date().toISOString(),
@@ -210,9 +264,9 @@ async function luz() {
     ahora: { t: u.t, total: u.total, renovable: u.renovable, mix: u.mix },
     tecnologias: g.tecnologias, nombres_tec: g.nombres_tec, serie: g.serie, demanda,
   };
-  writeJSON('luz.json', out);
-  console.log(`[luz] ok · ${g.serie.length} puntos (${g.resolucion}) · ${u.renovable}% renovable`);
-  return out;
+  const changed = writeIfDataChanged('luz.json', out);
+  console.log(`[luz] ok · ${g.serie.length} puntos (${g.resolucion}) · ${u.renovable}% renovable${changed ? '' : ' · sin cambios'}`);
+  return { out, changed };
 }
 
 // ---------- FUEGO (NASA FIRMS) ----------
@@ -250,10 +304,12 @@ const FIJAS_SEMILLA = [
 const RADIO_FIJA_KM = 2, DIAS_FIJA = 5;
 const SEMILLA_TIPO = 'Siderurgia';
 
-// ---- Identificación automática con OpenStreetMap (API Overpass) ----
-// Se consulta una sola vez por celda de ~2 km y se guarda en data/industrias-osm.json (caducidad 120 días).
+// ---- Identificación automática con OpenStreetMap (API Overpass + índice espacial local) ----
 const OVERPASS = ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter', 'https://overpass.private.coffee/api/interpreter'];
 const MAX_CONSULTAS_OSM = 12, PRESUPUESTO_OSM_MS = 90e3, RADIO_OSM_M = 2500, RADIO_CALOR_KM = 1.6, CADUCIDAD_OSM_DIAS = 120;
+const GRID_STEP = 0.05;
+const gridKey = (bLat, bLon) => (bLat + 4096) * 8192 + (bLon + 4096);
+
 async function overpass(lat, lon, limite) {
   const q = `[out:json][timeout:15];(nwr(around:${RADIO_OSM_M},${lat},${lon})[man_made~"^(works|flare|kiln|chimney)$"];` +
     `nwr(around:${RADIO_OSM_M},${lat},${lon})[industrial];nwr(around:${RADIO_OSM_M},${lat},${lon})[power=plant];` +
@@ -282,23 +338,53 @@ const candidatosOverpass = elementos => elementos.map(e => {
   return { lat: p.lat, lon: p.lon, ...ti, nombre: t.name ?? t.operator ?? t.brand ?? null, osm: `${e.type}/${e.id}` };
 }).filter(Boolean);
 
-// Candidatos desde la lista local mensual (data/industrias-osm-es.json)
-let LISTA_OSM = null;
+// Índice espacial sobre la lista local mensual (data/industrias-osm-es.json)
+let INDICE_OSM = null;
+export function crearIndiceOSM(j) {
+  const buckets = new Map();
+  const items = j.i.map(([la, lo, k, n]) => ({
+    lat: la, lon: lo, tipo: j.tipos[k], calor: TIPO_CALOR[j.tipos[k]] ?? false, nombre: n,
+  }));
+  for (const x of items) {
+    const k = gridKey(Math.floor(x.lat / GRID_STEP), Math.floor(x.lon / GRID_STEP));
+    let arr = buckets.get(k);
+    if (!arr) { arr = []; buckets.set(k, arr); }
+    arr.push(x);
+  }
+  return { items, buckets };
+}
+
+export function buscarEnIndiceOSM(indice, lat, lon) {
+  const dLat = RADIO_OSM_M / 111200, dLon = dLat / Math.cos(lat * Math.PI / 180);
+  const bLat = Math.floor(lat / GRID_STEP), bLon = Math.floor(lon / GRID_STEP);
+  const rLat = Math.ceil(dLat / GRID_STEP), rLon = Math.ceil(dLon / GRID_STEP);
+  const out = [];
+  for (let dB = -rLat; dB <= rLat; dB++) {
+    for (let dL = -rLon; dL <= rLon; dL++) {
+      const bucket = indice.buckets.get(gridKey(bLat + dB, bLon + dL));
+      if (!bucket) continue;
+      for (const x of bucket) {
+        if (Math.abs(x.lat - lat) <= dLat && Math.abs(x.lon - lon) <= dLon) out.push(x);
+      }
+    }
+  }
+  return out;
+}
+
 function candidatosLocales(lat, lon) {
-  if (LISTA_OSM === null) {
+  if (INDICE_OSM === null) {
     try {
       const j = JSON.parse(fs.readFileSync(path.join(DATA, 'industrias-osm-es.json'), 'utf8'));
-      LISTA_OSM = j.i.map(([la, lo, k, n]) => ({ lat: la, lon: lo, tipo: j.tipos[k], calor: TIPO_CALOR[j.tipos[k]] ?? false, nombre: n }));
-      console.log(`[fuego] lista local de OpenStreetMap: ${LISTA_OSM.length} instalaciones (${j.t.slice(0, 10)})`);
-    } catch { LISTA_OSM = false; }
+      INDICE_OSM = crearIndiceOSM(j);
+      console.log(`[fuego] lista local de OpenStreetMap: ${INDICE_OSM.items.length} instalaciones (${j.t.slice(0, 10)})`);
+    } catch { INDICE_OSM = false; }
   }
-  if (!LISTA_OSM) return null;
-  const dLat = RADIO_OSM_M / 111200, dLon = dLat / Math.cos(lat * Math.PI / 180);
-  return LISTA_OSM.filter(x => Math.abs(x.lat - lat) <= dLat && Math.abs(x.lon - lon) <= dLon);
+  if (!INDICE_OSM) return null;
+  return buscarEnIndiceOSM(INDICE_OSM, lat, lon);
 }
 
 // Elige la instalación más probable alrededor de un punto
-function identificar(cands, lat, lon) {
+export function identificar(cands, lat, lon) {
   const c = cands.map(x => ({ ...x, d: distKm({ lat, lon }, x) }));
   const calor = c.filter(x => x.calor && x.d <= RADIO_CALOR_KM && x.tipo !== 'Fábrica').sort((a, b) => a.d - b.d);
   const fabricas = c.filter(x => x.tipo === 'Fábrica' && x.d <= 0.8).sort((a, b) => a.d - b.d);
@@ -306,25 +392,58 @@ function identificar(cands, lat, lon) {
   const mismoTipo = c.filter(x => x.nombre && x.tipo === mejor?.tipo).sort((a, b) => a.d - b.d);
   const poligono = c.filter(x => x.tipo === 'Polígono industrial' && x.nombre).sort((a, b) => a.d - b.d)[0];
   if (!mejor) return { industrial: false, contexto: poligono ? `${poligono.nombre} (a ${poligono.d.toFixed(1).replace(".", ",")} km)` : null };
-  // Si no tiene nombre, solo se toma el de otro elemento del mismo tipo muy cerca; si no, se indica el polígono
   const nombre = mejor.nombre ?? mismoTipo.find(x => x.d <= RADIO_CALOR_KM)?.nombre ?? null;
   const zona = !nombre && poligono && poligono.d <= RADIO_CALOR_KM ? poligono.nombre : null;
   return { industrial: true, nombre, tipo: mejor.tipo, zona, d_km: Math.round(mejor.d * 100) / 100, osm: mejor.osm ?? null };
 }
 
-const distKm = (a, b) => Math.hypot((a.lat - b.lat) * 111.2, (a.lon - b.lon) * 111.2 * Math.cos(a.lat * Math.PI / 180));
+export const distKm = (a, b) => Math.hypot((a.lat - b.lat) * 111.2, (a.lon - b.lon) * 111.2 * Math.cos(a.lat * Math.PI / 180));
 const celda = f => `${(Math.round(f.lat / 0.02) * 0.02).toFixed(2)},${(Math.round(f.lon / 0.02) * 0.02).toFixed(2)}`;
+
+export function actualizarFijos(memoria, grupos, ahora = new Date()) {
+  const hoy = madridLocal(ahora).slice(0, 10);
+  const limite = addDays(hoy, -30);
+  for (const g of grupos) {
+    const c = (memoria.celdas[celda(g)] ??= { dias: [] });
+    for (const t of g.ts ?? [g.t]) {
+      const d = madridLocal(new Date(t)).slice(0, 10);
+      if (!c.dias.includes(d)) c.dias.push(d);
+    }
+  }
+  for (const [k, c] of Object.entries(memoria.celdas)) {
+    c.dias = c.dias.filter(d => d >= limite).sort();
+    if (!c.dias.length) delete memoria.celdas[k];
+  }
+  return memoria;
+}
+
+export function actualizarHistorico(hist, focos_, ahora = new Date()) {
+  const hoy = madridLocal(ahora).slice(0, 10);
+  const focosHoy = focos_.filter(f => madridLocal(new Date(f.t)).slice(0, 10) === hoy).length;
+  hist.dias[hoy] = Math.max(hist.dias[hoy] ?? 0, focosHoy);
+  const claves = Object.keys(hist.dias).sort().slice(-800);
+  hist.dias = Object.fromEntries(claves.map(k => [k, hist.dias[k]]));
+  return hist;
+}
 
 async function fuego() {
   const key = process.env.FIRMS_MAP_KEY;
   if (!key) throw new Error('Falta FIRMS_MAP_KEY');
 
+  const tareas = SATELITES.flatMap(sat => AREAS.map(area => ({ sat, area })));
+  const lotes = await Promise.allSettled(tareas.map(async ({ sat, area }) =>
+    parseCSV(await getText(`${FIRMS}/${key}/${sat}/${area}/2`)).map(r => ({ ...r, _sat: sat }))
+  ));
   const brutos = [];
   let respuestas = 0;
-  for (const sat of SATELITES) for (const area of AREAS) {
-    try { brutos.push(...parseCSV(await getText(`${FIRMS}/${key}/${sat}/${area}/2`)).map(r => ({ ...r, _sat: sat }))); respuestas++; }
-    catch (e) { console.warn(`[fuego] ${sat} ${area}: ${e.message}${e.cause?.code ? ' (' + e.cause.code + ')' : ''}`); }
-  }
+  lotes.forEach((res, idx) => {
+    if (res.status === 'fulfilled') { respuestas++; brutos.push(...res.value); }
+    else {
+      const { sat, area } = tareas[idx];
+      const e = res.reason;
+      console.warn(`[fuego] ${sat} ${area}: ${e?.message ?? e}${e?.cause?.code ? ' (' + e.cause.code + ')' : ''}`);
+    }
+  });
   // Si no ha respondido ningún satélite, no es «cero focos»: es un fallo y se conservan los datos anteriores
   if (!respuestas) throw new Error('NASA FIRMS no respondió a ninguna petición');
 
@@ -346,43 +465,41 @@ async function fuego() {
     .filter(f => enEspana([f.lon, f.lat]))
     .sort((a, b) => b.t.localeCompare(a.t));
 
-  // Agrupa detecciones muy cercanas (~1,5 km) en un mismo foco: varios satélites ven el mismo fuego
+  // Agrupa detecciones muy cercanas (< 1,5 km) en un mismo foco: varios satélites ven el mismo fuego
   const grupos = [];
   for (const f of focos) {
-    const g = grupos.find(g => Math.hypot((g.lat - f.lat) * 111, (g.lon - f.lon) * 85) < 1.5);
+    const g = grupos.find(g => distKm(g, f) < 1.5);
     if (g) { g.n++; g.frp = Math.max(g.frp, f.frp); if (f.t > g.t) g.t = f.t; if (f.conf === 'alta') g.conf = 'alta'; if (!g.ts.includes(f.t)) g.ts.push(f.t); }
     else grupos.push({ ...f, n: 1, ts: [f.t] });
   }
   grupos.sort((a, b) => b.frp - a.frp);
 
-  // Separa fuentes industriales fijas
-  const hoy = madridLocal(new Date()).slice(0, 10);
-  const memoria = readJSON('fuego-fijos.json', { celdas: {} });
-  const limite = madridLocal(new Date(Date.now() - 30 * 86400e3)).slice(0, 10);
-  for (const g of grupos) {
-    const c = (memoria.celdas[celda(g)] ??= { dias: [] });
-    if (!c.dias.includes(hoy)) c.dias.push(hoy);
-  }
-  for (const [k, c] of Object.entries(memoria.celdas)) {
-    c.dias = c.dias.filter(d => d >= limite).sort();
-    if (!c.dias.length) delete memoria.celdas[k];
-  }
-  writeJSON('fuego-fijos.json', memoria);
+  // Separa fuentes industriales fijas usando fechas reales de detección
+  const memoria = actualizarFijos(readJSON('fuego-fijos.json', { celdas: {} }), grupos, new Date(ahora));
+  writeIfDataChanged('fuego-fijos.json', memoria, []);
 
-  // Identificación con OpenStreetMap (solo celdas nuevas o caducadas, con un límite por ejecución)
+  // Identificación con OpenStreetMap (lista local exacta o fallback Overpass)
   const ciudades = JSON.parse(fs.readFileSync(path.join(DATA, 'ciudades.json'), 'utf8'));
   const ciudadCercana = g => ciudades.reduce((m, c) => { const d = distKm(g, { lat: c.la, lon: c.lo }); return !m || d < m.d ? { n: c.n, d } : m; }, null).n;
   const osm = readJSON('industrias-osm.json', { celdas: {} });
+  let osmModificado = false;
+  for (const [k, c] of Object.entries(osm.celdas)) {
+    if (!c?.t || (ahora - Date.parse(c.t)) / 86400e3 >= CADUCIDAD_OSM_DIAS) {
+      delete osm.celdas[k];
+      osmModificado = true;
+    }
+  }
+  const osmLocal = new Map();
   let consultas = 0;
   const limiteOSM = Date.now() + PRESUPUESTO_OSM_MS;
   for (const g of grupos) {
-    const k = celda(g), prev = osm.celdas[k];
-    const [la, lo] = k.split(',').map(Number);
-    const locales = candidatosLocales(la, lo);
-    if (locales) { // lista mensual disponible: identificación local, sin consultas externas
-      osm.celdas[k] = { t: new Date().toISOString(), origen: 'lista', ...identificar(locales, la, lo) };
+    const locales = candidatosLocales(g.lat, g.lon);
+    if (locales) {
+      osmLocal.set(g, identificar(locales, g.lat, g.lon));
       continue;
     }
+    const k = celda(g), prev = osm.celdas[k];
+    const [la, lo] = k.split(',').map(Number);
     if (prev?.error && Date.now() - Date.parse(prev.t) < 6 * 3600e3) continue; // falló hace poco: espera 6 h
     if (prev && !prev.error && (Date.now() - Date.parse(prev.t)) / 86400e3 < CADUCIDAD_OSM_DIAS) continue;
     if (Date.now() > limiteOSM) { console.warn('[fuego] Overpass: sin tiempo, se sigue en la próxima ejecución'); break; }
@@ -390,19 +507,20 @@ async function fuego() {
     consultas++;
     try {
       osm.celdas[k] = { t: new Date().toISOString(), ...identificar(candidatosOverpass(await overpass(la, lo, limiteOSM)), la, lo) };
+      osmModificado = true;
     } catch (e) {
       console.warn(`[fuego] Overpass ${k}: ${e.message}`);
-      if (e.message !== 'sin tiempo') osm.celdas[k] = { t: new Date().toISOString(), error: true };
+      if (e.message !== 'sin tiempo') { osm.celdas[k] = { t: new Date().toISOString(), error: true }; osmModificado = true; }
     }
     await new Promise(s => setTimeout(s, 1000));
   }
-  writeJSON('industrias-osm.json', osm);
+  if (osmModificado) writeIfDataChanged('industrias-osm.json', osm, []);
 
   const focos_ = [], industriales = [];
   for (const g of grupos) {
     const semilla = FIJAS_SEMILLA.find(x => distKm(x, g) <= RADIO_FIJA_KM);
     const dias = memoria.celdas[celda(g)]?.dias.length ?? 0;
-    const o = osm.celdas[celda(g)]?.error ? null : osm.celdas[celda(g)];
+    const o = osmLocal.get(g) ?? (osm.celdas[celda(g)]?.error ? null : osm.celdas[celda(g)]);
     let id = null;
     if (semilla) id = { nombre: semilla.nombre, tipo: SEMILLA_TIPO, origen: 'conocida' };
     else if (o?.industrial) id = { nombre: o.nombre, tipo: o.tipo, zona: o.zona ?? null, origen: 'OpenStreetMap', osm: o.osm };
@@ -431,14 +549,11 @@ async function fuego() {
     r.dias = r.dias.sort().slice(-400);
   }
   reg.actualizado = new Date().toISOString();
-  writeJSON('industrias-registro.json', reg);
+  writeIfDataChanged('industrias-registro.json', reg, ['actualizado']);
 
-  // Histórico diario (para tendencias): solo focos no industriales, máximo visto en el día
-  const hist = readJSON('fuego-historico.json', { dias: {} });
-  hist.dias[hoy] = Math.max(hist.dias[hoy] ?? 0, focos_.length);
-  const claves = Object.keys(hist.dias).sort().slice(-800);
-  hist.dias = Object.fromEntries(claves.map(k => [k, hist.dias[k]]));
-  writeJSON('fuego-historico.json', hist);
+  // Histórico diario (para tendencias): solo focos no industriales detectados en el día natural de Madrid
+  const hist = actualizarHistorico(readJSON('fuego-historico.json', { dias: {} }), focos_, new Date(ahora));
+  writeIfDataChanged('fuego-historico.json', hist, []);
 
   const out = {
     actualizado: new Date().toISOString(),
@@ -450,9 +565,9 @@ async function fuego() {
     focos: focos_.map(({ ts, ...f }) => f),
     industriales: industriales.map(({ ts, ...f }) => f),
   };
-  writeJSON('fuego.json', out);
-  console.log(`[fuego] ok · ${focos.length} detecciones → ${focos_.length} focos + ${industriales.length} industriales · ${consultas} consultas OSM · registro ${Object.keys(reg.instalaciones).length}`);
-  return out;
+  const changed = writeIfDataChanged('fuego.json', out, ['actualizado']);
+  console.log(`[fuego] ok · ${focos.length} detecciones → ${focos_.length} focos + ${industriales.length} industriales · ${consultas} consultas OSM · registro ${Object.keys(reg.instalaciones).length}${changed ? '' : ' · sin cambios'}`);
+  return { out, changed };
 }
 
 
@@ -481,15 +596,32 @@ function lugarIGN(raw) {
   return `${dir ? DIR[dir] + ' de ' : ''}${base}${prov ? ` (${PROV[prov] ?? prov})` : ''}`;
 }
 
+export function parseIGNXml(xml) {
+  return [...xml.matchAll(/<item>([\s\S]*?)<\/item>/g)].map(([, it]) => {
+    const d = it.match(/magnitud\s+([\d.]+)\s+en\s+(.+?)\s+en la fecha/i);
+    const ft = it.match(/en la fecha\s+(\d{2})\/(\d{2})\/(\d{4})\s+(\d{1,2}):(\d{2}):(\d{2})/i);
+    const la = Number(it.match(/<geo:lat>([^<]+)/)?.[1]), lo = Number(it.match(/<geo:long>([^<]+)/)?.[1]);
+    const id = it.match(/evid=([\w]+)/)?.[1];
+    const tMs = ft ? Date.UTC(+ft[3], +ft[2] - 1, +ft[1], +ft[4], +ft[5], +ft[6]) : null;
+    return d && Number.isFinite(la) ? { mag: Number(d[1]), lugar: lugarIGN(d[2]), lat: la, lon: lo, id, tMs } : null;
+  }).filter(Boolean);
+}
+
+export function emparejarIGN(ign, lat, lon, mag, evMs) {
+  let mejor = null, mejorScore = Infinity;
+  for (const x of ign) {
+    if (Math.abs(x.lat - lat) >= 0.06 || Math.abs(x.lon - lon) >= 0.06 || Math.abs(x.mag - mag) > 0.4) continue;
+    if (x.tMs != null && Number.isFinite(evMs) && Math.abs(x.tMs - evMs) > 180e3) continue;
+    const score = (x.tMs != null && Number.isFinite(evMs) ? Math.abs(x.tMs - evMs) / 1000 : 0)
+      + (Math.abs(x.lat - lat) + Math.abs(x.lon - lon)) * 1000;
+    if (score < mejorScore) { mejorScore = score; mejor = x; }
+  }
+  return mejor;
+}
+
 async function nombresIGN() {
   try {
-    const xml = await getText(IGN_RSS);
-    return [...xml.matchAll(/<item>([\s\S]*?)<\/item>/g)].map(([, it]) => {
-      const d = it.match(/magnitud\s+([\d.]+)\s+en\s+(.+?)\s+en la fecha/i);
-      const la = Number(it.match(/<geo:lat>([^<]+)/)?.[1]), lo = Number(it.match(/<geo:long>([^<]+)/)?.[1]);
-      const id = it.match(/evid=([\w]+)/)?.[1];
-      return d && Number.isFinite(la) ? { mag: Number(d[1]), lugar: lugarIGN(d[2]), lat: la, lon: lo, id } : null;
-    }).filter(Boolean);
+    return parseIGNXml(await getText(IGN_RSS));
   } catch (e) { console.warn(`[tierra] RSS IGN falló: ${e.message}`); return []; }
 }
 
@@ -504,7 +636,8 @@ async function tierra() {
   const eventos = feats.map(f => {
     const p = f.properties;
     const lat = +p.lat, lon = +p.lon;
-    const n = ign.find(x => Math.abs(x.lat - lat) < 0.06 && Math.abs(x.lon - lon) < 0.06 && Math.abs(x.mag - p.mag) <= 0.4);
+    const evMs = Date.parse(p.time);
+    const n = emparejarIGN(ign, lat, lon, p.mag, evMs);
     return {
       id: p.unid, t: new Date(p.time).toISOString(), lat: +lat.toFixed(4), lon: +lon.toFixed(4),
       prof: Number.isFinite(+p.depth) ? Math.round(Math.abs(+p.depth)) : null,
@@ -524,9 +657,9 @@ async function tierra() {
     h24: { total: h24.length, sentibles: h24.filter(e => e.mag >= 2.5).length, mayor: mayor24 },
     eventos,
   };
-  writeJSON('tierra.json', out);
-  console.log(`[tierra] ok · ${eventos.length} sismos en 10 días · ${h24.length} en 24 h · mayor ${mayor24?.mag ?? '-'} ${mayor24?.lugar ?? mayor24?.region ?? ''}`);
-  return out;
+  const changed = writeIfDataChanged('tierra.json', out);
+  console.log(`[tierra] ok · ${eventos.length} sismos en 10 días · ${h24.length} en 24 h · mayor ${mayor24?.mag ?? '-'} ${mayor24?.lugar ?? mayor24?.region ?? ''}${changed ? '' : ' · sin cambios'}`);
+  return { out, changed };
 }
 
 
@@ -540,12 +673,13 @@ const CONT = { european_aqi_pm2_5: 'PM2,5', european_aqi_pm10: 'PM10', european_
 async function aire() {
   const previo = readJSON('aire.json', null);
   if (previo && Date.now() - Date.parse(previo.actualizado) < 50 * 60e3 && !process.env.FORZAR) {
-    console.log('[aire] reciente, no se vuelve a pedir'); return previo;
+    console.log('[aire] reciente, no se vuelve a pedir');
+    return { out: previo, changed: false };
   }
   const ciudades = JSON.parse(fs.readFileSync(path.join(DATA, 'ciudades.json'), 'utf8'));
   const vars = ['european_aqi', ...Object.keys(CONT)].join(',');
   const url = `${OM_AQ}?latitude=${ciudades.map(c => c.la).join(',')}&longitude=${ciudades.map(c => c.lo).join(',')}` +
-    `&current=${vars},pm2_5,pm10,nitrogen_dioxide,ozone&hourly=european_aqi&forecast_hours=36&past_hours=0&timezone=Europe%2FMadrid`;
+    `&current=${vars},pm2_5,pm10,nitrogen_dioxide,ozone&hourly=european_aqi&forecast_hours=24&past_hours=0&timezone=Europe%2FMadrid`;
   let j = await getJSON(url);
   if (!Array.isArray(j)) j = [j];
   const puntos = ciudades.map((c, i) => {
@@ -571,16 +705,16 @@ async function aire() {
     actualizado: new Date().toISOString(), hora: j[0]?.current?.time ?? null,
     fuente: 'Open-Meteo · modelo CAMS (Copernicus)', categorias: CATS, reparto, peor, puntos,
   };
-  writeJSON('aire.json', out);
-  console.log(`[aire] ok · ${puntos.length} ciudades · reparto ${reparto.join('/')} · peor ${peor[0].n} (${CATS[peor[0].cat]})`);
-  return out;
+  const changed = writeIfDataChanged('aire.json', out);
+  console.log(`[aire] ok · ${puntos.length} ciudades · reparto ${reparto.join('/')} · peor ${peor[0].n} (${CATS[peor[0].cat]})${changed ? '' : ' · sin cambios'}`);
+  return { out, changed };
 }
 
 
 // ---------- PRECIO DE LA LUZ (REData: PVPC 2.0TD horario y mercado spot cuartohorario) ----------
 async function precio() {
   const ahora = new Date();
-  const hoy = madridLocal(ahora).slice(0, 10), manana = madridLocal(new Date(ahora.getTime() + 86400e3)).slice(0, 10);
+  const hoy = madridLocal(ahora).slice(0, 10), manana = addDays(hoy, 1);
   const j = await getJSON(`${REE}/mercados/precios-mercados-tiempo-real?start_date=${hoy}T00:00&end_date=${manana}T23:59&time_trunc=hour`);
   const s = parseIncluded(j);
   const pv = s.find(x => /pvpc/i.test(x.titulo)), sp = s.find(x => /spot/i.test(x.titulo));
@@ -594,28 +728,47 @@ async function precio() {
     return { dia, media: Math.round(10000 * xs.reduce((a, p) => a + p.v, 0) / xs.length) / 10000, min, max, horas: xs };
   };
   const actual = arr => arr.filter(p => Date.parse(p.t) <= ahora.getTime()).at(-1) ?? null;
+  const spotActual = actual(spot);
   const out = {
     actualizado: ahora.toISOString(),
     fuente: 'Red Eléctrica · REData (PVPC 2.0TD y mercado spot)',
     ultima_publicacion: j?.data?.attributes?.['last-update'] ?? null,
-    ahora: { pvpc: actual(pvpc), spot: actual(spot) },
+    ahora: { pvpc: actual(pvpc), spot: spotActual },
     hoy: resumen(hoy), manana: resumen(manana),
-    spot: spot.filter((p, i) => i % 4 === 0 || p === actual(spot)),
   };
-  writeJSON('precio.json', out);
-  console.log(`[precio] ok · ahora ${out.ahora.pvpc?.v} €/kWh · hoy media ${out.hoy?.media} · mañana ${out.manana ? 'publicado' : 'aún no'}`);
-  return out;
+  const changed = writeIfDataChanged('precio.json', out);
+  console.log(`[precio] ok · ahora ${out.ahora.pvpc?.v} €/kWh · hoy media ${out.hoy?.media} · mañana ${out.manana ? 'publicado' : 'aún no'}${changed ? '' : ' · sin cambios'}`);
+  return { out, changed };
 }
 
 // ---------- principal ----------
-fs.mkdirSync(DATA, { recursive: true });
-const res = await Promise.allSettled([luz(), fuego(), tierra(), aire(), precio()]);
-const estado = readJSON('estado.json', {});
-['luz', 'fuego', 'tierra', 'aire', 'precio'].forEach((k, i) => {
-  estado[k] = res[i].status === 'fulfilled'
-    ? { ok: true, t: new Date().toISOString() }
-    : { ok: false, t: new Date().toISOString(), error: String(res[i].reason?.message ?? res[i].reason).slice(0, 300), ultimo_ok: estado[k]?.ok ? estado[k].t : estado[k]?.ultimo_ok ?? null };
-  if (res[i].status === 'rejected') console.error(`[${k}] ERROR: ${res[i].reason?.message ?? res[i].reason}`);
-});
-writeJSON('estado.json', estado);
-if (res.every(r => r.status === 'rejected')) process.exit(1);
+async function main() {
+  fs.mkdirSync(DATA, { recursive: true });
+  const res = await Promise.allSettled([luz(), fuego(), tierra(), aire(), precio()]);
+  const estado = readJSON('estado.json', {});
+  const ahoraISO = new Date().toISOString();
+  let estadoModificado = false;
+  ['luz', 'fuego', 'tierra', 'aire', 'precio'].forEach((k, i) => {
+    if (res[i].status === 'fulfilled') {
+      const changed = Boolean(res[i].value?.changed);
+      if (!estado[k] || !estado[k].ok || changed) {
+        estado[k] = { ok: true, t: ahoraISO };
+        estadoModificado = true;
+      }
+    } else {
+      estado[k] = {
+        ok: false, t: ahoraISO,
+        error: String(res[i].reason?.message ?? res[i].reason).slice(0, 300),
+        ultimo_ok: estado[k]?.ok ? estado[k].t : estado[k]?.ultimo_ok ?? null,
+      };
+      estadoModificado = true;
+      console.error(`[${k}] ERROR: ${res[i].reason?.message ?? res[i].reason}`);
+    }
+  });
+  if (estadoModificado) writeJSON('estado.json', estado);
+  if (res.every(r => r.status === 'rejected')) process.exit(1);
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  await main();
+}

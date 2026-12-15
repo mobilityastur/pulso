@@ -15,7 +15,7 @@ concurrency:
 jobs:
   industrias:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v5
 
@@ -28,7 +28,13 @@ jobs:
 
       - name: Descargar el extracto de España (Geofabrik)
         run: |
-          curl -sSL --retry 3 -A "Pulso (github.com/mobilityastur/pulso)" -o espana.osm.pbf https://download.geofabrik.de/europe/spain-latest.osm.pbf
+          U="https://download.geofabrik.de/europe/spain-latest.osm.pbf"
+          rm -f espana.osm.pbf
+          for i in $(seq 1 10); do
+            curl -fSL --connect-timeout 30 --max-time 600 -C - -A "Pulso (github.com/mobilityastur/pulso)" -o espana.osm.pbf "$U" && break
+            echo "intento $i: $(stat -c %s espana.osm.pbf 2>/dev/null || echo 0) bytes"; sleep 5
+          done
+          test -s espana.osm.pbf
           ls -lh espana.osm.pbf
 
       - name: Filtrar instalaciones industriales
